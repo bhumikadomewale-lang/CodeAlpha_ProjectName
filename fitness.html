@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const FitnessTrackerApp());
+}
+
+class FitnessTrackerApp extends StatelessWidget {
+  const FitnessTrackerApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Fitness Tracker',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const FitnessHomePage(),
+    );
+  }
+}
+
+class FitnessHomePage extends StatefulWidget {
+  const FitnessHomePage({super.key});
+
+  @override
+  State<FitnessHomePage> createState() => _FitnessHomePageState();
+}
+
+class _FitnessHomePageState extends State<FitnessHomePage> {
+  int steps = 6000;
+  int calories = 350;
+  int workoutTime = 55;
+
+  List<Map<String, dynamic>> activities = [
+    {'name': 'Walking', 'duration': '30 min', 'calories': 120},
+    {'name': 'Cycling', 'duration': '25 min', 'calories': 150},
+  ];
+
+  void addActivity() {
+    TextEditingController nameController = TextEditingController();
+    TextEditingController durationController = TextEditingController();
+    TextEditingController caloriesController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Add Activity"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: "Exercise Type"),
+                ),
+                TextField(
+                  controller: durationController,
+                  decoration: const InputDecoration(labelText: "Duration"),
+                ),
+                TextField(
+                  controller: caloriesController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: "Calories Burned",
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty &&
+                    durationController.text.isNotEmpty &&
+                    caloriesController.text.isNotEmpty) {
+                  setState(() {
+                    activities.add({
+                      'name': nameController.text,
+                      'duration': durationController.text,
+                      'calories': int.tryParse(caloriesController.text) ?? 0,
+                    });
+
+                    calories += int.tryParse(caloriesController.text) ?? 0;
+                  });
+
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text("Save"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double progress = steps / 10000;
+
+    return Scaffold(
+      appBar: AppBar(centerTitle: true, title: const Text("Fitness Tracker")),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Card(
+              elevation: 3,
+              child: ListTile(
+                leading: const Icon(Icons.directions_walk, color: Colors.blue),
+                title: const Text("Steps"),
+                trailing: Text(
+                  "$steps",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+
+            Card(
+              elevation: 3,
+              child: ListTile(
+                leading: const Icon(
+                  Icons.local_fire_department,
+                  color: Colors.red,
+                ),
+                title: const Text("Calories Burned"),
+                trailing: Text(
+                  "$calories kcal",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+
+            Card(
+              elevation: 3,
+              child: ListTile(
+                leading: const Icon(Icons.timer, color: Colors.orange),
+                title: const Text("Workout Time"),
+                trailing: Text(
+                  "$workoutTime min",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            const Text(
+              "Daily Goal Progress",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 12),
+
+            LinearProgressIndicator(value: progress, minHeight: 12),
+
+            const SizedBox(height: 10),
+
+            Text(
+              "${(progress * 100).toInt()}% of 10,000 steps goal",
+              style: const TextStyle(fontSize: 16),
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              "Today's Activities",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 10),
+
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: activities.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.fitness_center),
+                    title: Text(activities[index]['name']),
+                    subtitle: Text(
+                      "${activities[index]['duration']} | ${activities[index]['calories']} kcal",
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: addActivity,
+        icon: const Icon(Icons.add),
+        label: const Text("Add Activity"),
+      ),
+    );
+  }
+}
